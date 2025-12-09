@@ -1,0 +1,7 @@
+{
+  "recommendations": [
+    "astro-build.astro-vscode",
+    "TypeScriptTeam.native-preview"
+  ],
+  "unwantedRecommendations": []
+}
