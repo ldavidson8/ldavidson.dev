@@ -1,0 +1,31 @@
+<div id="spotify-status" class="text-muted text-sm">Loading…</div>
+
+<script>
+  async function loadSpotify() {
+    const res = await fetch('/api/spotify')
+    const song = await res.json()
+
+    const el = document.getElementById('spotify-status')
+
+    if (!el) return
+
+    if (!song.isPlaying) {
+      el.textContent = 'No song playing'
+      return
+    }
+
+    el.innerHTML = `
+      <a href="${song.songUrl}" target="_blank"
+         class="flex items-center border gap-3 rounded-xl bg-white dark:bg-neutral-400/10 p-2 dark:hover:bg-neutral-400/20 transition">
+        <img src="${song.albumArt}" class="size-32 rounded-sm" />
+        <div>
+          <p class="font-medium">${song.title}</p>
+          <p class="text-muted">${song.artist}</p>
+        </div>
+      </a>
+    `
+  }
+
+  document.addEventListener('astro:page-load', loadSpotify)
+  // setInterval(loadSpotify, 30_000) // refresh every 30s
+</script>

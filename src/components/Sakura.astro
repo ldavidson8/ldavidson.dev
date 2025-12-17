@@ -1,0 +1,284 @@
+<canvas id="sakura-canvas"></canvas>
+
+<style is:global>
+  #sakura-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0; /* Behind content */
+    pointer-events: none; /* Allow clicking through to content */
+  }
+  @media (max-width: 1000px) {
+    #sakura-canvas {
+      opacity: 0.2;
+      filter: blur(1px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #sakura-canvas {
+      display: none;
+    }
+  }
+</style>
+
+<script is:inline>
+  let canvas, ctx
+  let width, height
+  let animationFrameId
+  let branches = []
+  let petals = []
+  let blossoms = []
+
+  // Configuration
+  const MAX_DEPTH = 5 // How many times branches split
+  const BRANCH_COLOR = '#4a3c31'
+  const BLOSSOM_COLOR = '#ffb7c5'
+
+  class Branch {
+    constructor(x, y, angle, depth, parentWidth) {
+      this.x = x
+      this.y = y
+      this.angle = angle
+      this.depth = depth
+      this.length = 0
+      this.targetLength = 100 / (this.depth + 1) + Math.random() * 20
+      this.thickness = parentWidth * 0.7
+      this.growthSpeed = 2 - this.depth * 0.2
+      this.finished = false
+      this.childrenSpawned = false
+      this.maxThickness = this.thickness
+    }
+
+    update() {
+      if (this.length < this.targetLength) {
+        this.length += this.growthSpeed
+      } else {
+        this.finished = true
+        if (!this.childrenSpawned && this.depth < MAX_DEPTH) {
+          this.spawnChildren()
+        } else if (!this.childrenSpawned && this.depth === MAX_DEPTH) {
+          // End of branch: Spawn a blossom
+          const endX = this.x + Math.cos(this.angle) * this.length
+          const endY = this.y + Math.sin(this.angle) * this.length
+          blossoms.push(new Blossom(endX, endY))
+          this.childrenSpawned = true
+        }
+      }
+    }
+
+    spawnChildren() {
+      const endX = this.x + Math.cos(this.angle) * this.length
+      const endY = this.y + Math.sin(this.angle) * this.length
+
+      const numChildren = 2
+      for (let i = 0; i < numChildren; i++) {
+        // Random deviation for natural look
+        const deviation = Math.random() * 1 - 0.5
+        branches.push(
+          new Branch(endX, endY, this.angle + deviation, this.depth + 1, this.maxThickness),
+        )
+      }
+      this.childrenSpawned = true
+    }
+
+    draw() {
+      ctx.beginPath()
+      ctx.moveTo(this.x, this.y)
+      const endX = this.x + Math.cos(this.angle) * this.length
+      const endY = this.y + Math.sin(this.angle) * this.length
+      ctx.lineTo(endX, endY)
+      ctx.strokeStyle = BRANCH_COLOR
+      ctx.lineWidth = this.maxThickness
+      ctx.lineCap = 'round'
+      ctx.stroke()
+    }
+  }
+
+  class Blossom {
+    constructor(x, y) {
+      this.x = x
+      this.y = y
+      this.scale = 0
+      this.maxScale = 0.5 + Math.random() * 0.5
+      this.petalsArr = [] // Visual petals for the stationary flower
+      this.setupVisualPetals()
+    }
+
+    setupVisualPetals() {
+      for (let i = 0; i < 5; i++) {
+        this.petalsArr.push({
+          angle: ((Math.PI * 2) / 5) * i,
+          color: Math.random() > 0.5 ? '#ffb7c5' : '#ffc4d6',
+        })
+      }
+    }
+
+    update() {
+      if (this.scale < this.maxScale) {
+        this.scale += 0.02
+      }
+    }
+
+    draw() {
+      if (this.scale <= 0) return
+      ctx.save()
+      ctx.translate(this.x, this.y)
+      ctx.scale(this.scale, this.scale)
+
+      this.petalsArr.forEach((p) => {
+        ctx.beginPath()
+        ctx.rotate(p.angle)
+        ctx.fillStyle = p.color
+        ctx.ellipse(0, 10, 5, 10, 0, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.rotate(-p.angle) // reset for next
+      })
+
+      // Center of flower
+      ctx.beginPath()
+      ctx.fillStyle = '#ffe066'
+      ctx.arc(0, 0, 3, 0, Math.PI * 2)
+      ctx.fill()
+
+      ctx.restore()
+    }
+  }
+
+  class FallingPetal {
+    constructor(x, y) {
+      this.x = x
+      this.y = y
+      this.vx = Math.random() * 2 - 1 // drift left or right
+      this.vy = 1 + Math.random() // fall speed
+      this.rotation = Math.random() * Math.PI
+      this.rotationSpeed = Math.random() * 0.1 - 0.05
+      this.flip = 0
+      this.flipSpeed = 0.05 + Math.random() * 0.05
+      this.size = 5 + Math.random() * 3
+    }
+
+    update() {
+      this.x += this.vx
+      this.y += this.vy
+      this.rotation += this.rotationSpeed
+      this.flip += this.flipSpeed
+
+      // Wind effect
+      this.vx += Math.sin(this.y * 0.01) * 0.01
+    }
+
+    draw() {
+      ctx.save()
+      ctx.translate(this.x, this.y)
+      ctx.rotate(this.rotation)
+
+      // The flip is simulated by scaling the Y axis based on Sine
+      const flipScale = Math.sin(this.flip)
+      ctx.scale(1, flipScale)
+
+      ctx.beginPath()
+      ctx.fillStyle = BLOSSOM_COLOR
+      // Draw a simple petal shape
+      ctx.moveTo(0, -this.size)
+      ctx.bezierCurveTo(this.size, -this.size, this.size, this.size, 0, this.size)
+      ctx.bezierCurveTo(-this.size, this.size, -this.size, -this.size, 0, -this.size)
+      ctx.fill()
+
+      ctx.restore()
+    }
+  }
+
+  // --- Core Lifecycle Functions ---
+
+  const initAnimation = () => {
+    canvas = document.getElementById('sakura-canvas')
+    if (!canvas) return
+
+    ctx = canvas.getContext('2d')
+
+    const resize = () => {
+      width = window.innerWidth
+      height = window.innerHeight
+      canvas.width = width
+      canvas.height = height
+    }
+
+    window.addEventListener('resize', resize)
+    resize()
+
+    // Reset Arrays
+    branches = []
+    blossoms = []
+    petals = []
+
+    // Initialize Root Branches (Left and Right sides)
+    // Left side growing right-ish
+    branches.push(new Branch(0, height * 0.3, Math.PI / 4, 0, 10))
+    branches.push(new Branch(0, height * 0.7, -Math.PI / 4, 0, 8))
+
+    // Right side growing left-ish
+    branches.push(new Branch(width, height * 0.2, Math.PI * 0.8, 0, 10))
+    branches.push(new Branch(width, height * 0.6, Math.PI * 1.2, 0, 9))
+
+    const loop = () => {
+      ctx.clearRect(0, 0, width, height)
+
+      // 1. Update and Draw Branches
+      branches.forEach((b) => {
+        b.update()
+        b.draw()
+      })
+
+      // 2. Update and Draw Blossoms
+      blossoms.forEach((b) => {
+        b.update()
+        b.draw()
+      })
+
+      // 3. Spawner Logic: Randomly wilt petals from existing blossoms
+      if (blossoms.length > 0 && Math.random() < 0.03) {
+        // 3% chance per frame
+        const source = blossoms[Math.floor(Math.random() * blossoms.length)]
+        // Only spawn if blossom is fully grown
+        if (source.scale >= source.maxScale * 0.8) {
+          petals.push(new FallingPetal(source.x, source.y))
+        }
+      }
+
+      // 4. Update and Draw Falling Petals
+      for (let i = petals.length - 1; i >= 0; i--) {
+        const p = petals[i]
+        p.update()
+        p.draw()
+
+        // Remove if off screen
+        if (p.y > height + 20 || p.x < -20 || p.x > width + 20) {
+          petals.splice(i, 1)
+        }
+      }
+
+      animationFrameId = requestAnimationFrame(loop)
+    }
+
+    loop()
+  }
+
+  const cleanupAnimation = () => {
+    if (animationFrameId) {
+      cancelAnimationFrame(animationFrameId)
+    }
+    // Optional: clear canvas immediately to prevent flash of old state on swap
+    // canvas = document.getElementById('sakura-canvas');
+    // if(canvas) {
+    //   const ctx = canvas.getContext('2d');
+    //   ctx.clearRect(0,0, canvas.width, canvas.height);
+    // }
+  }
+
+  // --- Astro Event Listeners ---
+  document.addEventListener('astro:page-load', initAnimation)
+  document.addEventListener('astro:before-swap', cleanupAnimation)
+</script>

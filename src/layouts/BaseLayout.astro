@@ -25,11 +25,8 @@ const { title, siteName, description, cover, author } = Astro.props
       author={author}
     />
   </head>
-  <body>
-    <div class="flex min-h-dvh flex-col justify-between">
-      <Header />
-      <slot />
-      <Footer />
-    </div>
+  <body transition:animate="initial">
+    <Header />
+    <slot />
   </body>
 </html>

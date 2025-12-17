@@ -6,6 +6,6 @@
     "paths": {
       "@/*": ["./src/*"]
     },
-    "types": ["vite-plugin-pwa/client", "vite-plugin-pwa/info"]
+    "types": ["unplugin-icons/types/astro", "vite-plugin-pwa/client", "vite-plugin-pwa/info"]
   }
 }

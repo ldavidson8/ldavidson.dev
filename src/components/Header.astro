@@ -1,3 +1,80 @@
-<header>
-  <nav class="flex items-center"></nav>
+---
+import Logo from './Logo.astro'
+import ThemeToggle from './ThemeToggle.astro'
+import RiGithubLine from '~icons/ri/github-line'
+import RiArrowUpLine from '~icons/ri/arrow-up-line'
+import RiNewspaperLine from '~icons/ri/newspaper-line'
+import RiLightbulbLine from '~icons/ri/lightbulb-line'
+import RiBookmarkLine from '~icons/ri/bookmark-line'
+---
+
+<header class="z-50">
+  <a href="/" class="absolute m-5 flex h-12 w-12 items-center justify-center">
+    <Logo />
+  </a>
+  <button
+    id="backToTop"
+    class="fixed right-3 bottom-3 z-50 flex h-10 w-10 items-center justify-center rounded-full opacity-0 transition duration-300 hover:bg-neutral-500 print:hidden"
+  >
+    <span class="sr-only">Back to top</span>
+    <RiArrowUpLine class="size-5" />
+  </button>
+  <nav class="grid w-full grid-cols-[auto_max-content] p-8">
+    <div class="ml-auto grid grid-flow-col gap-5">
+      <a
+        href="/blog"
+        class="text-fg-default/60 hover:text-fg-default font-medium transition-colors duration-200"
+      >
+        <span class="hidden md:block">Blog</span>
+        <RiNewspaperLine class="size-5 md:hidden" />
+      </a>
+      <a
+        href="/projects"
+        class="text-fg-default/60 hover:text-fg-default font-medium transition-colors duration-200"
+      >
+        <span class="hidden md:block">Projects</span>
+        <RiLightbulbLine class="size-5 md:hidden" />
+      </a>
+      <a
+        href="/bookmarks"
+        class="text-fg-default/60 hover:text-fg-default font-medium transition-colors duration-200"
+      >
+        <span class="hidden md:block">Bookmarks</span>
+        <RiBookmarkLine class="size-5 md:hidden" />
+      </a>
+      <a
+        href="https://github.com/ldavidson8"
+        target="_blank"
+        class="text-fg-default/60 hover:text-fg-muted inline-flex items-center font-medium transition-colors duration-200"
+      >
+        <span class="sr-only">GitHub </span>
+        <RiGithubLine class="size-5 fill-current" />
+      </a>
+      <ThemeToggle />
+    </div>
+  </nav>
 </header>
+
+<script is:inline>
+  document.addEventListener('astro:page-load', () => {
+    const backToTop = document.getElementById('backToTop')
+    if (!backToTop) return
+
+    const toggleVisibility = () => {
+      if (window.scrollY > 300) {
+        backToTop.classList.add('opacity-100')
+        backToTop.classList.remove('opacity-0')
+      } else {
+        backToTop.classList.add('opacity-0')
+        backToTop.classList.remove('opacity-100')
+      }
+    }
+
+    toggleVisibility()
+    window.addEventListener('scroll', toggleVisibility)
+
+    backToTop.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    })
+  })
+</script>

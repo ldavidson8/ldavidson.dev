@@ -1,16 +1,118 @@
 ---
+import Sakura from '@/components/Sakura.astro'
+import Spotify from '@/components/Spotify.astro'
 import BaseLayout from '@/layouts/BaseLayout.astro'
+import Badge from '@/components/common/Badge.astro'
+import RiExternalLinkLine from '~icons/ri/external-link-line'
+import CircleFlagsEn from '~icons/circle-flags/en'
+import SimpleIconsLetterboxd from '~icons/simple-icons/letterboxd'
+import SimpleIconsMyanimelist from '~icons/simple-icons/myanimelist'
+import SimpleIconsGoodreads from '~icons/simple-icons/goodreads'
 ---
 
 <BaseLayout
-  title="Home Page"
-  description="Welcome to the home page of my Astro site."
+  title="Lewis Davidson"
+  description="Hey, I'm Lewis - a fullstack developer"
   cover="/images/cover-home.png"
 >
-  <div class="flex items-center justify-center">
-    <p class="text-5xl font-medium">
-      Under construction<span class="animate-blink">.</span><span class="animate-blink">.</span
-      ><span class="animate-blink">.</span>
-    </p>
-  </div>
+  <Sakura />
+
+  <main class="mx-auto max-w-2xl px-7 py-10">
+    <div class="animate-slide-enter mb-10">
+      <h1 class="text-4xl font-medium text-black dark:text-white">Lewis Davidson</h1>
+      <p class="text-fg-muted mt-4 text-lg">Fullstack Developer & UX Enthusiast</p>
+    </div>
+    <article class="text-fg-muted slide-enter-content space-y-12">
+      <section class="leading-relaxed">
+        <p>
+          Hey! I'm Lewis. I am driven by building unique and creative projects that solve real-world
+          problems in my own and others' lives. My passion lies in crafting seamless user
+          experiences through thoughtful design and intuitive interfaces.
+        </p>
+      </section>
+
+      <section class="space-y-3">
+        <div class="flex items-center gap-2">
+          <span>Based in </span>
+          <Badge>
+            <CircleFlagsEn class="size-3" /> United Kingdom
+          </Badge>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span>Currently building </span>
+          <a href="https://mybok.app/" target="_blank" rel="noopener noreferrer">
+            <Badge>MyBok</Badge>
+          </a>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span>Previous </span>
+          <a
+            href="https://www.linkedin.com/company/gigawaffle/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Badge>gigawaffle <RiExternalLinkLine /></Badge>
+          </a>
+        </div>
+
+        <div class="flex gap-2">
+          <span>Tech</span>
+          <div class="flex flex-wrap gap-2">
+            <Badge>TypeScript</Badge>
+            <Badge>React</Badge>
+            <Badge>Node.js</Badge>
+            <Badge>PostgreSQL</Badge>
+          </div>
+        </div>
+      </section>
+      <section class="leading-relaxed">
+        <p class="mb-6">
+          Outside of programming, I enjoy reading novels and manga. I also love anime, movies and TV
+          shows — especially horror and fantasy genres. I collect a list of everything I read and
+          watch.
+        </p>
+
+        You can find my lists here:
+        <div>
+          <a
+            href="https://letterboxd.com/emeraldryu/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hover:border-fg-default text-fg-default inline-flex items-center gap-1 border-b border-gray-500/30 transition-colors duration-150"
+          >
+            <SimpleIconsLetterboxd class="size-5" /> Letterboxd
+          </a>
+          <a
+            href="https://myanimelist.net/profile/D0mZ"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hover:border-fg-default text-fg-default ml-4 inline-flex items-center gap-1 border-b border-gray-500/30 transition-colors duration-150"
+          >
+            <SimpleIconsMyanimelist class="size-5" /> MyAnimeList
+          </a>
+          <a
+            href="https://www.goodreads.com/user/show/194022226-lewis"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hover:border-fg-default text-fg-default ml-4 inline-flex items-center gap-1 border-b border-gray-500/30 transition-colors duration-150"
+          >
+            <SimpleIconsGoodreads class="size-5" /> Goodreads
+          </a>
+        </div>
+      </section>
+      <section>
+        <p class="mb-6 text-sm">
+          Music is a huge part of my workflow. You can see what I'm currently listening to:
+        </p>
+
+        <Spotify />
+      </section>
+    </article>
+    <div class="h-screen"></div>
+    <div class="h-screen"></div>
+    <div class="h-screen"></div>
+    <div class="h-screen"></div>
+  </main>
 </BaseLayout>
